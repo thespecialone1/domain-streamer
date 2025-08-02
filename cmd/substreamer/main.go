@@ -5,9 +5,9 @@ import (
     "os/exec"
 
     "github.com/gin-gonic/gin"
-    "domain-streamer/internal/job"
-    "domain-streamer/internal/stream"
-    "domain-streamer/internal/cache"
+    "github.com/thespecialone1/domain-streamer/internal/job"
+    "github.com/thespecialone1/domain-streamer/internal/stream"
+    "github.com/thespecialone1/domain-streamer/internal/cache"
 )
 
 func main() {

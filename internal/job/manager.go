@@ -1,7 +1,7 @@
 package job
 
 import (
-	"domain-streamer/internal/cache"
+	"github.com/thespecialone1/domain-streamer/internal/cache"
 	"fmt"
 	"regexp"
 	"strings"

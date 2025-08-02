@@ -1,4 +1,4 @@
-module domain-streamer
+module github.com/thespecialone1/domain-streamer
 
 go 1.24.0
 

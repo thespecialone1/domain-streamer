@@ -6,7 +6,7 @@ import (
     "net/http"
     "time"
 
-    "domain-streamer/internal/job"
+    "github.com/thespecialone1/domain-streamer/internal/job"
 )
 
 func ServeEvents(w http.ResponseWriter, events <-chan job.Event, done <-chan struct{}) {

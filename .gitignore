@@ -1,0 +1,134 @@
+# Binaries for programs and plugins
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+substreamer
+domain-streamer
+
+# Test binary, built with `go test -c`
+*.test
+
+# Output of the go coverage tool, specifically when used with LiteIDE
+*.out
+
+# Dependency directories (remove the comment below to include it)
+vendor/
+
+# Go workspace file
+go.work
+go.work.sum
+
+# SQLite database files (auto-generated)
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+scans.db*
+
+# Log files
+*.log
+logs/
+
+# Configuration files with sensitive data
+config.yaml
+config.yml
+*.env
+.env*
+api-keys.txt
+
+# IDE and Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Build artifacts
+dist/
+build/
+bin/
+target/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Tool-specific cache and config directories
+.subfinder/
+.assetfinder/
+.chaos/
+.amass/
+.cache/
+
+# Docker related
+.dockerignore
+
+# Coverage reports
+coverage.txt
+coverage.html
+
+# Performance profiles
+*.prof
+*.pprof
+
+# Backup files
+*.bak
+*.backup
+
+# Runtime data
+data/*.db*
+data/*.sqlite*
+data/cache/
+
+# Local development files
+local.env
+dev.env
+test.env
+
+# Certificate files (if any)
+*.pem
+*.key
+*.crt
+*.cert
+
+# Archive files
+*.zip
+*.tar.gz
+*.rar
+
+# Node modules (if any frontend tools used)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Python cache (for sublist3r if used)
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Tool output files
+results/
+output/
+scans/
+subdomains/
+*.txt.bak
+
+# Large result files
+*.csv.large
+*.json.large
