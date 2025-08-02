@@ -1,103 +1,79 @@
-# Multi-stage build for optimized production image
+# ──────────────────────────────────────────────────────────────
+# Stage 1: Build & install CLI tools
+# ──────────────────────────────────────────────────────────────
+FROM golang:1.24-alpine AS tools
+
+# Install git (for 'go install') and ca-certs (for HTTPS)
+RUN apk add --no-cache git ca-certificates
+
+# Ensure Go modules on & binaries go to /usr/local/bin
+ENV GO111MODULE=on \
+    GOPROXY="https://proxy.golang.org" \
+    GOBIN="/usr/local/bin"
+
+# Install your subdomain discovery tools
+RUN go install github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest \
+ && go install github.com/tomnomnom/assetfinder@latest \
+ && go install github.com/projectdiscovery/chaos-client/cmd/chaos@latest \
+ && go install github.com/projectdiscovery/httpx/cmd/httpx@latest \
+ && go install github.com/projectdiscovery/dnsx/cmd/dnsx@latest \
+ && go install github.com/owasp-amass/amass/v3/...@master \
+ && wget -qO /usr/local/bin/findomain https://github.com/Findomain/Findomain/releases/latest/download/findomain-linux \
+ && chmod +x /usr/local/bin/findomain \
+ && pip3 install --break-system-packages sublist3r || true
+
+# ──────────────────────────────────────────────────────────────
+# Stage 2: Compile your Go application
+# ──────────────────────────────────────────────────────────────
 FROM golang:1.24-alpine AS builder
 
-# Install build dependencies
-RUN apk add --no-cache git gcc musl-dev sqlite-dev ca-certificates wget python3 py3-pip
+# Build dependencies
+RUN apk add --no-cache gcc musl-dev sqlite-dev ca-certificates
 
-# Set working directory
-WORKDIR /app
-
-# Copy go mod files first for better caching
+WORKDIR /src
 COPY go.mod go.sum ./
-
-# Download dependencies
 RUN go mod download
 
-# Copy source code
+# Copy in your app’s source
 COPY . .
 
-# Build the application
+# Build with CGO (for SQLite), producing a static bin
 RUN CGO_ENABLED=1 GOOS=linux go build -a -installsuffix cgo -o substreamer ./cmd/substreamer/
 
-# Production stage
+# ──────────────────────────────────────────────────────────────
+# Stage 3: Final runtime image
+# ──────────────────────────────────────────────────────────────
 FROM alpine:latest
 
-# Install runtime dependencies
-RUN apk add --no-cache \
-    ca-certificates \
-    git \
-    wget \
-    curl \
-    python3 \
-    py3-pip \
-    sqlite \
-    && rm -rf /var/cache/apk/*
+# Runtime deps: SQLite and CA certs
+RUN apk add --no-cache sqlite ca-certificates curl
 
-# Install Go (needed for tool installations)
-RUN wget https://go.dev/dl/go1.24.0.linux-amd64.tar.gz \
-    && tar -C /usr/local -xzf go1.24.0.linux-amd64.tar.gz \
-    && rm go1.24.0.linux-amd64.tar.gz
+# Create non-root user
+RUN addgroup -g 1001 appgroup \
+ && adduser -u 1001 -G appgroup -s /bin/sh -D appuser
 
-# Set Go environment
-ENV PATH="/usr/local/go/bin:${PATH}"
-ENV GOPATH="/go"
-ENV GOBIN="/usr/local/bin"
-
-# Create app user for security
-RUN addgroup -g 1001 appgroup && \
-    adduser -u 1001 -G appgroup -s /bin/sh -D appuser
-
-# Create necessary directories
-RUN mkdir -p /app/web /app/data /go && \
-    chown -R appuser:appgroup /app /go
-
-# Install subdomain discovery tools
-USER appuser
-WORKDIR /tmp
-
-# Install Go-based tools
-RUN go install -v github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest && \
-    go install github.com/tomnomnom/assetfinder@latest && \
-    go install -v github.com/projectdiscovery/chaos-client/cmd/chaos@latest && \
-    go install -v github.com/projectdiscovery/httpx/cmd/httpx@latest && \
-    go install -v github.com/projectdiscovery/dnsx/cmd/dnsx@latest
-
-# Install Amass (optional, slower build)
-RUN go install -v github.com/OWASP/Amass/v3/...@master || echo "Amass installation failed, continuing..."
-
-# Install Findomain
-USER root
-RUN wget -q https://github.com/Findomain/Findomain/releases/latest/download/findomain-linux -O /usr/local/bin/findomain && \
-    chmod +x /usr/local/bin/findomain || echo "Findomain installation failed, continuing..."
-
-# Install Python tools (optional)
-RUN pip3 install --break-system-packages sublist3r || echo "Sublist3r installation failed, continuing..."
-
-# Switch back to app user
 USER appuser
 WORKDIR /app
 
-# Copy built application
-COPY --from=builder /app/substreamer .
-COPY --from=builder /app/web ./web/
+# Copy the compiled binary and web assets
+COPY --from=builder /src/substreamer /usr/local/bin/substreamer
+COPY --from=builder /src/web ./web
 
-# Copy configuration files if any
-COPY --from=builder /app/README.md* ./
+# Copy in the pre-built tools
+COPY --from=tools /usr/local/bin /usr/local/bin
 
-# Create data directory for SQLite database
-RUN mkdir -p data
+# Create data directory for SQLite DB (will be mounted)
+RUN mkdir -p /app/data
 
-# Health check
-HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
-    CMD wget --no-verbose --tries=1 --spider http://localhost:8080/api/debug/tools || exit 1
-
-# Expose port
+# Expose port and set default envs
 EXPOSE 8080
+ENV PORT=8080 \
+    GIN_MODE=release \
+    DB_PATH=/app/data/scans.db
 
-# Set environment variables
-ENV GIN_MODE=release
-ENV PORT=8080
-ENV DB_PATH=/app/data/scans.db
+# Healthcheck (optional)
+HEALTHCHECK --interval=30s --timeout=10s --retries=3 \
+  CMD curl --fail http://localhost:8080/ || exit 1
 
-# Run the application
-CMD ["./substreamer"]
+# Default command
+ENTRYPOINT [ "substreamer" ]
