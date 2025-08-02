@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subdomain Enumeration System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            background: #ffffff;
+            color: #000000;
+            line-height: 1.4;
+            font-size: 14px;
+        }
+
+        .header {
+            border-bottom: 2px solid #000000;
+            padding: 20px 0;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .header p {
+            font-size: 12px;
+            margin-top: 5px;
+            text-transform: uppercase;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+            border: 1px solid #000000;
+            padding: 15px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #000000;
+            padding-bottom: 5px;
+        }
+
+        .form-row {
+            margin-bottom: 15px;
+        }
+
+        .form-row label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            font-size: 12px;
+        }
+
+        .form-row input, .form-row textarea {
+            width: 100%;
+            border: 1px solid #000000;
+            padding: 8px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 12px;
+            background: #ffffff;
+            color: #000000;
+        }
+
+        .form-row input:focus, .form-row textarea:focus {
+            outline: 2px solid #000000;
+            outline-offset: -2px;
+        }
+
+        .button {
+            background: #ffffff;
+            border: 2px solid #000000;
+            color: #000000;
+            padding: 10px 20px;
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            margin-right: 10px;
+            margin-bottom: 5px;
+        }
+
+        .button:hover {
+            background: #000000;
+            color: #ffffff;
+        }
+
+        .button:disabled {
+            background: #f0f0f0;
+            color: #999999;
+            border-color: #999999;
+            cursor: not-allowed;
+        }
+
+        .button.stop-btn {
+            background: #ffffff;
+            border-color: #000000;
+            color: #000000;
+        }
+
+        .button.stop-btn:hover {
+            background: #000000;
+            color: #ffffff;
+        }
+
+        .status-bar {
+            border: 1px solid #000000;
+            padding: 10px;
+            margin-bottom: 20px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 11px;
+            background: #f9f9f9;
+        }
+
+        .progress-container {
+            margin: 10px 0;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            border: 1px solid #000000;
+            background: #ffffff;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #000000;
+            transition: width 0.3s linear;
+        }
+
+        .filters {
+            border: 1px solid #000000;
+            padding: 15px;
+            margin-bottom: 20px;
+            background: #f9f9f9;
+        }
+
+        .filter-codes {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .code-filter {
+            border: 1px solid #000000;
+            background: #ffffff;
+            color: #000000;
+            padding: 5px 10px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 11px;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        .code-filter.active {
+            background: #000000;
+            color: #ffffff;
+        }
+
+        .navigation {
+            text-align: center;
+            margin: 15px 0;
+        }
+
+        .domain-section {
+            border: 2px solid #000000;
+            margin-bottom: 30px;
+        }
+
+        .domain-header {
+            background: #000000;
+            color: #ffffff;
+            padding: 15px;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 14px;
+        }
+
+        .domain-stats {
+            font-size: 11px;
+            margin-top: 5px;
+            font-weight: normal;
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 11px;
+        }
+
+        .results-table th {
+            background: #f0f0f0;
+            border: 1px solid #000000;
+            padding: 8px;
+            text-align: left;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .results-table td {
+            border: 1px solid #000000;
+            padding: 8px;
+            vertical-align: top;
+        }
+
+        .results-table tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+
+        .subdomain-link {
+            color: #000000;
+            text-decoration: underline;
+            font-weight: bold;
+        }
+
+        .subdomain-link:visited {
+            color: #666666;
+        }
+
+        .status-code {
+            font-weight: bold;
+            padding: 2px 4px;
+            border: 1px solid #000000;
+            background: #ffffff;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        .status-2xx { background: #ffffff; }
+        .status-3xx { background: #f0f0f0; }
+        .status-4xx { background: #e0e0e0; }
+        .status-5xx { background: #d0d0d0; }
+        .status-error { background: #f5f5f5; color: #666666; }
+
+        .loading {
+            background: #f0f0f0;
+            color: #000000;
+            animation: blink 1s infinite;
+        }
+
+        .cached-row {
+            background: #f0f0f0 !important;
+        }
+
+        .new-row {
+            background: #ffffff !important;
+            border-left: 3px solid #000000;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.3; }
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            border: 1px solid #000000;
+            background: #f9f9f9;
+        }
+
+        .no-results h3 {
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .performance-stats {
+            font-size: 10px;
+            color: #666666;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 0 10px; }
+            .filter-codes { flex-direction: column; }
+            .results-table { font-size: 10px; }
+            .results-table th, .results-table td { padding: 4px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Subdomain Enumeration System</h1>
+        <p>Advanced Network Reconnaissance Tool</p>
+    </div>
+
+    <div class="container">
+        <div class="section">
+            <div class="section-title">Input Parameters</div>
+            <div class="form-row">
+                <label for="domains">Target Domains (comma-separated):</label>
+                <textarea id="domains" rows="3" placeholder="example.com,target.org"></textarea>
+            </div>
+            <div class="form-row">
+                <button class="button" onclick="startScan()" id="scanBtn">Execute Scan</button>
+                <button class="button stop-btn" onclick="stopScan()" id="stopBtn" style="display: none;">Stop Scan</button>
+                <button class="button" onclick="clearResults()">Clear Results</button>
+                <button class="button" onclick="toggleDebug()">Toggle Debug</button>
+                <button class="button" onclick="testTool()">Test Tools</button>
+                <button class="button" onclick="exportResults()">Export Results</button>
+                <button class="button" onclick="exportStats()">Export Stats</button>
+            </div>
+        </div>
+
+        <div id="statusSection" class="status-bar" style="display: none;">
+            <div><strong>STATUS:</strong> <span id="statusText">INITIALIZING</span></div>
+            <div><strong>PROGRESS:</strong> <span id="progressText">0/0</span></div>
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+                </div>
+            </div>
+            <div><strong>ETA:</strong> <span id="etaText">--</span></div>
+            <div class="performance-stats">
+                <strong>PERFORMANCE:</strong> 
+                <span id="perfStats">Events/sec: 0 | Memory: 0KB | Cache Hit: 0%</span>
+            </div>
+        </div>
+
+        <div id="filtersSection" class="filters" style="display: none;">
+            <div class="section-title">Filter Options</div>
+            <div style="margin-bottom: 15px;">
+                <strong>STATUS CODES:</strong>
+                <div class="filter-codes" id="filterCodes"></div>
+            </div>
+            <div style="margin-bottom: 15px;">
+                <strong>TOOLS:</strong>
+                <div class="filter-codes" id="filterTools"></div>
+            </div>
+            <div class="navigation">
+                <button class="button" onclick="navigate(-1)" id="prevBtn">◀ Previous Domain</button>
+                <button class="button" onclick="navigate(1)" id="nextBtn">Next Domain ▶</button>
+                <button class="button" onclick="selectAll()">Select All Codes</button>
+                <button class="button" onclick="selectNone()">Clear Filters</button>
+                <button class="button" onclick="selectAllTools()">Select All Tools</button>
+                <button class="button" onclick="selectNoTools()">Clear Tool Filter</button>
+            </div>
+        </div>
+
+        <div id="results"></div>
+
+        <div id="debugSection" class="section" style="display: none;">
+            <div class="section-title">Debug Information</div>
+            <div id="debugLog" style="font-family: 'Courier New', Courier, monospace; font-size: 11px; background: #f0f0f0; padding: 10px; height: 200px; overflow-y: auto; border: 1px solid #000000;"></div>
+        </div>
+
+        <div id="noResults" class="no-results" style="display: none;">
+            <h3>No Results</h3>
+            <p>Enter target domains and execute scan to begin enumeration.</p>
+        </div>
+    </div>
+
+    <script>
+        // Advanced state management
+        class ScanState {
+            constructor() {
+                this.scanning = false;
+                this.results = new Map(); // domain -> subdomains array
+                this.statusCodes = new Set();
+                this.selectedCodes = new Set();
+                this.tools = new Set(); // Track discovered tools
+                this.selectedTools = new Set(); // Filter by tools
+                this.domainList = [];
+                this.currentIndex = 0;
+                this.cachedCount = 0;
+                this.newCount = 0;
+                this.eventCount = 0;
+                this.startTime = null;
+                this.memoryUsage = 0;
+                this.lastUpdate = Date.now();
+                this.updateQueue = [];
+                this.processing = false;
+            }
+
+            reset() {
+                this.scanning = false;
+                this.results.clear();
+                this.statusCodes.clear();
+                this.selectedCodes.clear();
+                this.tools.clear();
+                this.selectedTools.clear();
+                this.domainList = [];
+                this.currentIndex = 0;
+                this.cachedCount = 0;
+                this.newCount = 0;
+                this.eventCount = 0;
+                this.startTime = null;
+                this.memoryUsage = 0;
+                this.updateQueue = [];
+                this.processing = false;
+            }
+
+            addSubdomain(domain, subdomain, tool, isNew = true) {
+                if (!this.results.has(domain)) {
+                    this.results.set(domain, []);
+                    this.domainList.push(domain);
+                    this.createDomainSection(domain);
+                }
+
+                const subdomains = this.results.get(domain);
+                const exists = subdomains.some(s => s.subdomain === subdomain);
+                
+                if (!exists) {
+                    subdomains.push({
+                        subdomain: subdomain,
+                        tool: tool,
+                        statusCode: null,
+                        error: null,
+                        isNew: isNew,
+                        timestamp: Date.now()
+                    });
+
+                    // Track tools
+                    this.tools.add(tool);
+                    this.updateToolFilters();
+
+                    if (isNew) {
+                        this.newCount++;
+                    } else {
+                        this.cachedCount++;
+                    }
+
+                    this.queueUpdate(domain, subdomain, 'add');
+                    return true;
+                }
+                return false;
+            }
+
+            updateStatusCode(domain, subdomain, code, error) {
+                if (!this.results.has(domain)) return false;
+
+                const subdomains = this.results.get(domain);
+                const item = subdomains.find(s => s.subdomain === subdomain);
+                
+                if (item) {
+                    item.statusCode = code;
+                    item.error = error;
+                    
+                    if (code > 0) {
+                        this.statusCodes.add(code);
+                    }
+                    
+                    this.queueUpdate(domain, subdomain, 'status');
+                    return true;
+                }
+                return false;
+            }
+
+            queueUpdate(domain, subdomain, type) {
+                this.updateQueue.push({ domain, subdomain, type, timestamp: Date.now() });
+                this.processUpdateQueue();
+            }
+
+            processUpdateQueue() {
+                if (this.processing || this.updateQueue.length === 0) return;
+                
+                this.processing = true;
+                
+                // Process updates in batches for performance
+                const batchSize = 10;
+                const batch = this.updateQueue.splice(0, batchSize);
+                
+                requestAnimationFrame(() => {
+                    batch.forEach(update => {
+                        if (update.type === 'add') {
+                            this.updateDomainTableRow(update.domain, update.subdomain);
+                        } else if (update.type === 'status') {
+                            this.updateStatusCell(update.domain, update.subdomain);
+                        }
+                    });
+                    
+                    this.updateDomainStats();
+                    this.updatePerformanceStats();
+                    
+                    this.processing = false;
+                    
+                    // Continue processing if more updates queued
+                    if (this.updateQueue.length > 0) {
+                        setTimeout(() => this.processUpdateQueue(), 10);
+                    }
+                });
+            }
+
+            createDomainSection(domain) {
+                const section = document.createElement('div');
+                section.className = 'domain-section';
+                section.id = `domain-${this.escapeDomainForId(domain)}`;
+                
+                section.innerHTML = `
+                    <div class="domain-header">
+                        ${domain}
+                        <div class="domain-stats" id="stats-${this.escapeDomainForId(domain)}">
+                            SUBDOMAINS: 0 | RESPONDING: 0 | CACHED: 0 | NEW: 0
+                        </div>
+                    </div>
+                    <table class="results-table" id="table-${this.escapeDomainForId(domain)}">
+                        <thead>
+                            <tr>
+                                <th>SUBDOMAIN</th>
+                                <th>STATUS</th>
+                                <th>TOOL</th>
+                                <th>TYPE</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                `;
+                
+                document.getElementById('results').appendChild(section);
+                document.getElementById('filtersSection').style.display = 'block';
+                
+                debugLog(`Domain section created for: ${domain}`);
+            }
+
+            updateDomainTableRow(domain, subdomain) {
+                const tbody = document.querySelector(`#table-${this.escapeDomainForId(domain)} tbody`);
+                if (!tbody) return;
+
+                const subdomains = this.results.get(domain);
+                const item = subdomains.find(s => s.subdomain === subdomain);
+                if (!item) return;
+
+                // Check if row already exists
+                const existingRow = tbody.querySelector(`tr[data-subdomain="${subdomain}"]`);
+                if (existingRow) return;
+
+                const row = document.createElement('tr');
+                row.setAttribute('data-subdomain', subdomain);
+                row.className = item.isNew ? 'new-row' : 'cached-row';
+                
+                row.innerHTML = `
+                    <td>
+                        <a href="https://${item.subdomain}" target="_blank" class="subdomain-link">
+                            ${item.subdomain}
+                        </a>
+                    </td>
+                    <td class="status-cell">
+                        <span class="status-code loading">CHECKING</span>
+                    </td>
+                    <td>${item.tool}</td>
+                    <td>${item.isNew ? 'NEW' : 'CACHED'}</td>
+                `;
+                
+                tbody.appendChild(row);
+            }
+
+            updateStatusCell(domain, subdomain) {
+                const row = document.querySelector(`#table-${this.escapeDomainForId(domain)} tbody tr[data-subdomain="${subdomain}"]`);
+                if (!row) return;
+
+                const subdomains = this.results.get(domain);
+                const item = subdomains.find(s => s.subdomain === subdomain);
+                if (!item) return;
+
+                const statusCell = row.querySelector('.status-cell .status-code');
+                if (!statusCell) return;
+
+                statusCell.className = `status-code ${this.getStatusClass(item.statusCode, item.error)}`;
+                statusCell.textContent = this.getStatusText(item.statusCode, item.error);
+            }
+
+            updateDomainStats() {
+                this.domainList.forEach(domain => {
+                    const subdomains = this.results.get(domain);
+                    const total = subdomains.length;
+                    const responding = subdomains.filter(s => s.statusCode >= 200 && s.statusCode < 300).length;
+                    const cached = subdomains.filter(s => !s.isNew).length;
+                    const newSubs = subdomains.filter(s => s.isNew).length;
+
+                    const statsElement = document.getElementById(`stats-${this.escapeDomainForId(domain)}`);
+                    if (statsElement) {
+                        statsElement.textContent = `SUBDOMAINS: ${total} | RESPONDING: ${responding} | CACHED: ${cached} | NEW: ${newSubs}`;
+                    }
+                });
+            }
+
+            updatePerformanceStats() {
+                if (!this.startTime) return;
+
+                const elapsed = (Date.now() - this.startTime) / 1000;
+                const eventsPerSec = elapsed > 0 ? Math.round(this.eventCount / elapsed) : 0;
+                const memoryKB = Math.round(this.estimateMemoryUsage() / 1024);
+                const cacheHitRate = this.cachedCount + this.newCount > 0 ? 
+                    Math.round((this.cachedCount / (this.cachedCount + this.newCount)) * 100) : 0;
+
+                const statsElement = document.getElementById('perfStats');
+                if (statsElement) {
+                    statsElement.textContent = `Events/sec: ${eventsPerSec} | Memory: ${memoryKB}KB | Cache Hit: ${cacheHitRate}%`;
+                }
+            }
+
+            estimateMemoryUsage() {
+                let size = 0;
+                this.results.forEach((subdomains, domain) => {
+                    size += domain.length * 2; // UTF-16
+                    subdomains.forEach(item => {
+                        size += (item.subdomain.length + item.tool.length + (item.error?.length || 0)) * 2;
+                        size += 20; // Object overhead
+                    });
+                });
+                return size;
+            }
+
+            getStatusClass(code, error) {
+                if (error || code === 0) return 'status-error';
+                if (code === -1) return 'loading';
+                if (code >= 200 && code < 300) return 'status-2xx';
+                if (code >= 300 && code < 400) return 'status-3xx';
+                if (code >= 400 && code < 500) return 'status-4xx';
+                if (code >= 500) return 'status-5xx';
+                return 'status-error';
+            }
+
+            getStatusText(code, error) {
+                if (error) return error.toUpperCase();
+                if (code === -1) return 'CHECKING';
+                if (code === 0) return 'ERROR';
+                return code.toString();
+            }
+
+            escapeDomainForId(domain) {
+                return domain.replace(/[^a-zA-Z0-9_-]/g, '_');
+            }
+
+            applyFilters() {
+                this.domainList.forEach(domain => {
+                    const tbody = document.querySelector(`#table-${this.escapeDomainForId(domain)} tbody`);
+                    if (!tbody) return;
+
+                    const rows = tbody.querySelectorAll('tr');
+                    rows.forEach(row => {
+                        const subdomain = row.getAttribute('data-subdomain');
+                        const subdomains = this.results.get(domain);
+                        const item = subdomains.find(s => s.subdomain === subdomain);
+                        
+                        if (!item) {
+                            row.style.display = 'none';
+                            return;
+                        }
+
+                        // Status code filter
+                        const statusMatch = this.selectedCodes.size === 0 || 
+                            item.statusCode === null || 
+                            item.statusCode === -1 ||
+                            this.selectedCodes.has(item.statusCode) || 
+                            (item.error && this.selectedCodes.has(0));
+                        
+                        // Tool filter
+                        const toolMatch = this.selectedTools.size === 0 || 
+                            this.selectedTools.has(item.tool);
+                        
+                        const shouldShow = statusMatch && toolMatch;
+                        row.style.display = shouldShow ? '' : 'none';
+                    });
+                });
+            }
+
+            updateToolFilters() {
+                const container = document.getElementById('filterTools');
+                if (!container) return;
+                
+                container.innerHTML = '';
+                
+                Array.from(this.tools).sort().forEach(tool => {
+                    const chip = document.createElement('div');
+                    chip.className = `code-filter ${this.selectedTools.has(tool) ? 'active' : ''}`;
+                    chip.textContent = tool.toUpperCase();
+                    chip.onclick = () => this.toggleToolFilter(tool);
+                    container.appendChild(chip);
+                });
+            }
+
+            toggleToolFilter(tool) {
+                if (this.selectedTools.has(tool)) {
+                    this.selectedTools.delete(tool);
+                } else {
+                    this.selectedTools.add(tool);
+                }
+                
+                this.updateToolFilters();
+                this.applyFilters();
+            }
+
+            exportFilteredResults() {
+                const allSubdomains = [];
+                this.results.forEach((subdomains, domain) => {
+                    subdomains.forEach(item => {
+                        const shouldInclude = this.selectedCodes.size === 0 || 
+                            item.statusCode === null || 
+                            item.statusCode === -1 ||
+                            this.selectedCodes.has(item.statusCode) || 
+                            (item.error && this.selectedCodes.has(0));
+                        
+                        if (shouldInclude) {
+                            allSubdomains.push(item.subdomain);
+                        }
+                    });
+                });
+                
+                return [...new Set(allSubdomains)].sort();
+            }
+
+            exportStatistics() {
+                const stats = {
+                    domains: this.domainList.length,
+                    totalSubdomains: this.cachedCount + this.newCount,
+                    cachedSubdomains: this.cachedCount,
+                    newSubdomains: this.newCount,
+                    statusCodes: Array.from(this.statusCodes).sort((a, b) => a - b),
+                    memoryUsage: this.estimateMemoryUsage(),
+                    scanDuration: this.startTime ? (Date.now() - this.startTime) / 1000 : 0,
+                    eventsProcessed: this.eventCount
+                };
+
+                this.results.forEach((subdomains, domain) => {
+                    stats[`${domain}_total`] = subdomains.length;
+                    stats[`${domain}_responding`] = subdomains.filter(s => s.statusCode >= 200 && s.statusCode < 300).length;
+                    stats[`${domain}_cached`] = subdomains.filter(s => !s.isNew).length;
+                    stats[`${domain}_new`] = subdomains.filter(s => s.isNew).length;
+                });
+
+                return stats;
+            }
+        }
+
+        // Global state instance
+        const scanState = new ScanState();
+
+        function startScan() {
+            const domains = document.getElementById('domains').value
+                .split(',').map(s => s.trim()).filter(Boolean);
+            
+            if (!domains.length) {
+                debugLog('ERROR: No domains provided');
+                return;
+            }
+
+            // Reset state
+            scanState.reset();
+            scanState.scanning = true;
+            scanState.startTime = Date.now();
+
+            // Update UI
+            document.getElementById('scanBtn').disabled = true;
+            document.getElementById('scanBtn').textContent = 'SCANNING...';
+            document.getElementById('stopBtn').style.display = 'inline-block';
+            document.getElementById('statusSection').style.display = 'block';
+            document.getElementById('noResults').style.display = 'none';
+            document.getElementById('results').innerHTML = '';
+            document.getElementById('filtersSection').style.display = 'none';
+
+            updateStatus('INITIALIZING', 0, 0, 0);
+            debugLog(`Starting hybrid scan for domains: ${domains.join(', ')}`);
+
+            fetch('/api/scan', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    domains: domains,
+                    tools: ["subfinder", "assetfinder", "crtsh"], // Use working tools including new crtsh
+                    maxWorkers: 3,
+                    httpWorkers: 15
+                })
+            })
+            .then(r => r.json())
+            .then(data => {
+                debugLog(`Scan response: ${JSON.stringify(data)}`);
+                
+                // Handle cached results immediately
+                if (data.cached && data.cachedResults && data.cachedResults.length > 0) {
+                    debugLog(`Loading ${data.cachedResults.length} cached subdomains`);
+                    updateStatus('LOADING CACHED RESULTS', 0, 0, 0);
+                    
+                    // Process cached results in batches to avoid blocking UI
+                    processCachedResults(data.cachedResults, domains, 0);
+                }
+                
+                // Start live scanning
+                debugLog(`Starting EventSource for job: ${data.jobID}`);
+                window.currentEventSource = new EventSource(`/api/scan/${data.jobID}/events`);
+                
+                window.currentEventSource.onopen = () => {
+                    debugLog('EventSource connection opened');
+                    updateStatus('LIVE SCANNING', 0, 0, 0);
+                };
+                
+                window.currentEventSource.onmessage = e => {
+                    try {
+                        const eventData = JSON.parse(e.data);
+                        scanState.eventCount++;
+                        handleEvent(eventData);
+                    } catch (err) {
+                        debugLog(`Failed to parse event: ${err}`);
+                    }
+                };
+                
+                window.currentEventSource.onerror = (error) => {
+                    debugLog(`EventSource error: ${error}`);
+                    updateStatus('CONNECTION ERROR - Results may be incomplete', undefined, undefined, undefined);
+                };
+            })
+            .catch(error => {
+                debugLog(`Fetch error: ${error}`);
+                completeScan();
+            });
+        }
+
+        function processCachedResults(cachedResults, domains, index) {
+            const batchSize = 20; // Process in small batches
+            const batch = cachedResults.slice(index, index + batchSize);
+            
+            batch.forEach(subdomain => {
+                // Find which domain this subdomain belongs to
+                for (const domain of domains) {
+                    if (subdomain.includes(domain)) {
+                        scanState.addSubdomain(domain, subdomain, 'cache', false);
+                        break;
+                    }
+                }
+            });
+            
+            if (index + batchSize < cachedResults.length) {
+                // Continue processing next batch
+                setTimeout(() => processCachedResults(cachedResults, domains, index + batchSize), 10);
+            } else {
+                debugLog(`Cached results loaded: ${cachedResults.length} subdomains`);
+                updateFilters();
+            }
+        }
+
+        function handleEvent(ev) {
+            switch (ev.type) {
+                case 'subdomain':
+                    const isNew = ev.message === 'new';
+                    if (scanState.addSubdomain(ev.domain, ev.subdomain, ev.tool, isNew)) {
+                        debugLog(`${isNew ? 'NEW' : 'CACHED'} subdomain: ${ev.subdomain} (${ev.tool})`);
+                    }
+                    break;
+                    
+                case 'statuscode':
+                    if (scanState.updateStatusCode(ev.domain, ev.subdomain, ev.code, ev.error)) {
+                        if (ev.code > 0) {
+                            updateFilters();
+                        }
+                    }
+                    break;
+                    
+                case 'progress':
+                    updateProgress(ev.completed, ev.total, ev.eta);
+                    if (ev.message) {
+                        debugLog(`Progress: ${ev.message}`);
+                    }
+                    break;
+                    
+                case 'status':
+                    handleStatusEvent(ev);
+                    break;
+                    
+                case 'error':
+                    handleErrorEvent(ev);
+                    break;
+                    
+                case 'complete':
+                case 'stream_complete':
+                case 'stream_closed':
+                    completeScan();
+                    break;
+                    
+                case 'connected':
+                case 'ping':
+                    // Ignore keep-alive events
+                    break;
+                    
+                default:
+                    debugLog(`Unknown event type: ${ev.type}`);
+            }
+        }
+
+        function handleStatusEvent(ev) {
+            if (ev.tool && ev.domain) {
+                debugLog(`Tool ${ev.tool} for ${ev.domain}: ${ev.message}`);
+                if (ev.message === 'starting') {
+                    updateStatus(`RUNNING ${ev.tool.toUpperCase()}`, undefined, undefined, undefined);
+                }
+            } else {
+                debugLog(`Status: ${ev.message}`);
+                updateStatus(ev.message.toUpperCase(), undefined, undefined, undefined);
+            }
+        }
+
+        function handleErrorEvent(ev) {
+            debugLog(`ERROR - Tool ${ev.tool} for ${ev.domain}: ${ev.message}`);
+            updateStatus(`ERROR: ${ev.message}`, undefined, undefined, undefined);
+        }
+
+        function updateStatus(statusText, completed, total, eta) {
+            document.getElementById('statusText').textContent = statusText;
+            if (completed !== undefined) {
+                document.getElementById('progressText').textContent = `${completed}/${total}`;
+            }
+            if (eta !== undefined) {
+                document.getElementById('etaText').textContent = eta > 0 ? `${Math.ceil(eta)}s` : '--';
+            }
+        }
+
+        function updateProgress(completed, total, eta) {
+            const percentage = total > 0 ? (completed / total) * 100 : 0;
+            document.getElementById('progressFill').style.width = percentage + '%';
+            updateStatus('SCANNING', completed, total, eta);
+        }
+
+        function updateFilters() {
+            const container = document.getElementById('filterCodes');
+            container.innerHTML = '';
+            
+            Array.from(scanState.statusCodes).sort((a, b) => a - b).forEach(code => {
+                const chip = document.createElement('div');
+                chip.className = `code-filter ${scanState.selectedCodes.has(code) ? 'active' : ''}`;
+                chip.textContent = code;
+                chip.onclick = () => toggleFilter(code);
+                container.appendChild(chip);
+            });
+            
+            if (scanState.statusCodes.size > 0) {
+                const errorChip = document.createElement('div');
+                errorChip.className = `code-filter ${scanState.selectedCodes.has(0) ? 'active' : ''}`;
+                errorChip.textContent = 'ERRORS';
+                errorChip.onclick = () => toggleFilter(0);
+                container.appendChild(errorChip);
+            }
+        }
+
+        function toggleFilter(code) {
+            if (scanState.selectedCodes.has(code)) {
+                scanState.selectedCodes.delete(code);
+            } else {
+                scanState.selectedCodes.add(code);
+            }
+            
+            updateFilters();
+            scanState.applyFilters();
+        }
+
+        function selectAll() {
+            scanState.statusCodes.forEach(code => scanState.selectedCodes.add(code));
+            scanState.selectedCodes.add(0); // Add errors
+            updateFilters();
+            scanState.applyFilters();
+        }
+
+        function selectNone() {
+            scanState.selectedCodes.clear();
+            updateFilters();
+            scanState.applyFilters();
+        }
+
+        function selectAllTools() {
+            scanState.tools.forEach(tool => scanState.selectedTools.add(tool));
+            scanState.updateToolFilters();
+            scanState.applyFilters();
+        }
+
+        function selectNoTools() {
+            scanState.selectedTools.clear();
+            scanState.updateToolFilters();
+            scanState.applyFilters();
+        }
+
+        function navigate(direction) {
+            if (scanState.domainList.length === 0) return;
+            scanState.currentIndex = (scanState.currentIndex + direction + scanState.domainList.length) % scanState.domainList.length;
+            
+            const targetDomain = scanState.domainList[scanState.currentIndex];
+            const element = document.getElementById(`domain-${scanState.escapeDomainForId(targetDomain)}`);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        function completeScan() {
+            scanState.scanning = false;
+            document.getElementById('scanBtn').disabled = false;
+            document.getElementById('scanBtn').textContent = 'EXECUTE SCAN';
+            document.getElementById('stopBtn').style.display = 'none';
+            updateStatus('COMPLETED', undefined, undefined, undefined);
+            document.getElementById('etaText').textContent = 'DONE';
+            debugLog(`Scan completed - Total: ${scanState.cachedCount + scanState.newCount} (Cached: ${scanState.cachedCount}, New: ${scanState.newCount})`);
+            
+            if (window.currentEventSource) {
+                window.currentEventSource.close();
+            }
+        }
+
+        function stopScan() {
+            if (window.currentEventSource) {
+                window.currentEventSource.close();
+                debugLog('Scan stopped by user');
+            }
+            completeScan();
+        }
+
+        function exportResults() {
+            const uniqueSubdomains = scanState.exportFilteredResults();
+            const text = uniqueSubdomains.join('\n');
+            
+            navigator.clipboard.writeText(text).then(() => {
+                debugLog(`Exported ${uniqueSubdomains.length} unique subdomains to clipboard`);
+                showButtonFeedback('exportResults', 'COPIED!');
+            }).catch(err => {
+                debugLog(`Failed to copy to clipboard: ${err}`);
+                showExportDialog('Subdomain Results', text);
+            });
+        }
+
+        function exportStats() {
+            const stats = scanState.exportStatistics();
+            const text = JSON.stringify(stats, null, 2);
+            
+            navigator.clipboard.writeText(text).then(() => {
+                debugLog('Statistics exported to clipboard');
+                showButtonFeedback('exportStats', 'COPIED!');
+            }).catch(err => {
+                debugLog(`Failed to copy stats: ${err}`);
+                showExportDialog('Scan Statistics', text);
+            });
+        }
+
+        function showButtonFeedback(buttonSelector, text) {
+            const btn = document.querySelector(`button[onclick="${buttonSelector}()"]`);
+            if (!btn) return;
+            
+            const originalText = btn.textContent;
+            btn.textContent = text;
+            setTimeout(() => {
+                btn.textContent = originalText;
+            }, 2000);
+        }
+
+        function showExportDialog(title, text) {
+            const dialog = document.createElement('div');
+            dialog.style.cssText = `
+                position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+                background: white; border: 2px solid black; padding: 20px; z-index: 1000;
+                max-width: 80%; max-height: 80%;
+            `;
+            dialog.innerHTML = `
+                <h3>${title.toUpperCase()}</h3>
+                <textarea style="width: 600px; height: 400px; font-family: monospace; border: 1px solid black;">${text}</textarea>
+                <br><br>
+                <button onclick="this.parentElement.remove()" class="button">CLOSE</button>
+            `;
+            document.body.appendChild(dialog);
+        }
+
+        function clearResults() {
+            if (scanState.scanning && window.currentEventSource) {
+                window.currentEventSource.close();
+            }
+            
+            scanState.reset();
+            
+            document.getElementById('scanBtn').disabled = false;
+            document.getElementById('scanBtn').textContent = 'EXECUTE SCAN';
+            document.getElementById('stopBtn').style.display = 'none';
+            document.getElementById('results').innerHTML = '';
+            document.getElementById('statusSection').style.display = 'none';
+            document.getElementById('filtersSection').style.display = 'none';
+            document.getElementById('noResults').style.display = 'block';
+            
+            debugLog('Results cleared');
+        }
+
+        function toggleDebug() {
+            const debugSection = document.getElementById('debugSection');
+            debugSection.style.display = debugSection.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function debugLog(message) {
+            const debugDiv = document.getElementById('debugLog');
+            const timestamp = new Date().toLocaleTimeString();
+            debugDiv.innerHTML += `[${timestamp}] ${message}\n`;
+            debugDiv.scrollTop = debugDiv.scrollHeight;
+            document.getElementById('debugSection').style.display = 'block';
+        }
+
+        function checkToolStatus() {
+            fetch('/api/debug/tools')
+                .then(r => r.json())
+                .then(data => {
+                    debugLog(`Tool availability: ${JSON.stringify(data.tools)}`);
+                    const missing = Object.entries(data.tools)
+                        .filter(([tool, available]) => !available)
+                        .map(([tool, _]) => tool);
+                    
+                    if (missing.length > 0) {
+                        debugLog(`MISSING TOOLS: ${missing.join(', ')}`);
+                        debugLog('Install commands:');
+                        missing.forEach(tool => {
+                            switch(tool) {
+                                case 'subfinder':
+                                    debugLog('go install -v github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest');
+                                    break;
+                                case 'assetfinder':
+                                    debugLog('go install github.com/tomnomnom/assetfinder@latest');
+                                    break;
+                                case 'amass':
+                                    debugLog('go install -v github.com/OWASP/Amass/v3/...@master');
+                                    break;
+                                case 'findomain':
+                                    debugLog('Download from: https://github.com/Findomain/Findomain/releases');
+                                    break;
+                                case 'chaos':
+                                    debugLog('go install -v github.com/projectdiscovery/chaos-client/cmd/chaos@latest');
+                                    break;
+                                case 'sublist3r':
+                                    debugLog('pip3 install sublist3r');
+                                    break;
+                                default:
+                                    debugLog(`Install ${tool} manually`);
+                            }
+                        });
+                    } else {
+                        debugLog('All recommended tools available');
+                    }
+                    
+                    // Show which tools are working
+                    const working = Object.entries(data.tools)
+                        .filter(([tool, available]) => available)
+                        .map(([tool, _]) => tool);
+                    debugLog(`Working tools: ${working.join(', ')}`);
+                    
+                    // Show tool categories if available
+                    if (data.categories) {
+                        debugLog(`Discovery tools: ${data.categories.discovery.join(', ')}`);
+                        debugLog(`Utility tools: ${data.categories.utility.join(', ')}`);
+                    }
+                })
+                .catch(error => {
+                    debugLog(`Tool check failed: ${error}`);
+                });
+        }
+
+        function testTool() {
+            const domain = document.getElementById('domains').value.split(',')[0]?.trim();
+            if (!domain) {
+                debugLog('ERROR: Enter a domain first to test tools');
+                return;
+            }
+
+            debugLog(`Testing tools with domain: ${domain}`);
+            
+            const tools = ['subfinder', 'assetfinder', 'amass', 'findomain', 'chaos', 'sublist3r'];
+            let completedTests = 0;
+            
+            tools.forEach(tool => {
+                fetch(`/api/debug/test/${tool}/${domain}`)
+                    .then(r => r.json())
+                    .then(data => {
+                        completedTests++;
+                        if (data.error) {
+                            debugLog(`${tool}: ERROR - ${data.error}`);
+                        } else if (data.success) {
+                            debugLog(`${tool}: ✅ Found ${data.count} subdomains`);
+                            if (data.count > 0) {
+                                debugLog(`Sample: ${data.results.slice(0, 3).join(', ')}${data.count > 3 ? '...' : ''}`);
+                            }
+                        } else {
+                            debugLog(`${tool}: ❌ Test failed - ${data.error || 'Unknown error'}`);
+                        }
+                        
+                        if (completedTests === tools.length) {
+                            debugLog('✅ Tool testing completed');
+                        }
+                    })
+                    .catch(err => {
+                        completedTests++;
+                        debugLog(`${tool}: ❌ Network error - ${err}`);
+                        
+                        if (completedTests === tools.length) {
+                            debugLog('✅ Tool testing completed (with errors)');
+                        }
+                    });
+            });
+        }
+
+        // Initialize
+        window.addEventListener('load', () => {
+            debugLog('System initialized - checking tool status...');
+            checkToolStatus();
+            document.getElementById('noResults').style.display = 'block';
+        });
+
+        // Performance monitoring
+        setInterval(() => {
+            if (scanState.scanning) {
+                scanState.updatePerformanceStats();
+            }
+        }, 1000);
+    </script>
+</body>
+</html>
